@@ -2,8 +2,11 @@
 #include <stdlib.h>
 #include <errno.h>
 #include <string.h>
-
+#include <unistd.h> 
+#include <fcntl.h>
 #include "options.h"
+#include <sys/types.h>
+#include <sys/stat.h>
 
 
 void FatalError(char c, const char* msg, int exit_status);
@@ -17,6 +20,29 @@ int main(int argc, char* argv[])
     //-------------------------------------------------------------------
     // Kontrola hodnot prepinacov
     //-------------------------------------------------------------------
+        int infile, outfile;
+        int c;
+        char buff[100];
+
+        if (access(cpm_options.infile, F_OK)==(-1)){
+                printf("SUBOR NEEXISTUJE\n");
+                return 21;
+        }
+
+        if ((access(cpm_options.outfile, F_OK) == -1) && (access(cpm_options.outfile, W_OK) == 0)){
+            printf("INA CHYBA\n");
+            return 21;
+        }
+
+        if (infile=open(argv[1],O_RDONLY)){
+            if(outfile=open(argv[2], O_WRONLY|O_CREAT,0644)){
+                perror("open outfile");
+                while((c=read(infile,buff,100))>0){
+                    write(outfile,buff,c);
+                }
+            }
+        }
+       
 
     // Vypis hodnot prepinacov odstrante z finalnej verzie
     
