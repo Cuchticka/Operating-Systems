@@ -38,7 +38,7 @@ int main(int argc, char* argv[])
         if(cpm_options.fast)r=1000;
         if(cpm_options.slow) r=1;
         if (infile=open(argv[1],O_RDONLY)){
-            if(outfile=open(argv[2], O_WRONLY|O_CREAT,0644)){
+            if(outfile=open(argv[2], O_WRONLY|O_CREAT|O_TRUNC,0644)){
                 perror("open outfile");
                 while((c=read(infile,buff,r))>0){
                     write(outfile,buff,c);
