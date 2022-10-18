@@ -15,8 +15,10 @@ void PrintCopymasterOptions(struct CopymasterOptions* cpm_options);
 
 int main(int argc, char* argv[])
 {
+    struct stat s;
     struct CopymasterOptions cpm_options = ParseCopymasterOptions(argc, argv);
-
+    
+    
     //-------------------------------------------------------------------
     // Kontrola hodnot prepinacov
     //-------------------------------------------------------------------
@@ -46,26 +48,41 @@ int main(int argc, char* argv[])
     //-------------------------------------------------------------------
        int infile, outfile;
         int c;
-        int r = 5;
+
         char buff[10000];
 
+
+        stat(cpm_options.infile,&s);
+
+        int velkost_infile = s.st_size;
+       // printf("size inf %d\n",velkost_infile);
+       
         if (access(cpm_options.infile, F_OK)==(-1)){
-                printf("SUBOR NEEXISTUJE\n");
+                perror("SUBOR NEEXISTUJE\n");
                 return 21;
         }
 
         if ((access(cpm_options.outfile, F_OK) == 0) && (access(cpm_options.outfile, W_OK) == (-1))){
-            printf("INA CHYBA\n");
+            perror("INA CHYBA\n");
             return 21;
         }
         
-        if(cpm_options.fast)r=1000;
-        if(cpm_options.slow) r=1;
+    
         if (infile=open(argv[1],O_RDONLY)){
             if(outfile=open(argv[2], O_WRONLY|O_CREAT|O_TRUNC,0644)){
                 perror("open outfile");
-                while((c=read(infile,buff,r))>0){
-                    write(outfile,buff,c);
+                if(cpm_options.fast){
+                    char* buffer = (char*)malloc(velkost_infile * sizeof(char));
+                    read(infile, buffer, velkost_infile);
+                    write(outfile, buffer, velkost_infile);
+                    free(buffer);
+                }
+                if(!cpm_options.fast){
+                    for(int i = 0; i < velkost_infile; i++){
+                        if((c=read(infile,buff,1))!=0){
+                            write(outfile,buff,c);
+                        }
+                    }
                 }
             }
         }
