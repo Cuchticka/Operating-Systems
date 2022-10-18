@@ -20,7 +20,31 @@ int main(int argc, char* argv[])
     //-------------------------------------------------------------------
     // Kontrola hodnot prepinacov
     //-------------------------------------------------------------------
-        int infile, outfile;
+     
+
+    // Vypis hodnot prepinacov odstrante z finalnej verzie
+    
+    PrintCopymasterOptions(&cpm_options);
+    
+    //-------------------------------------------------------------------
+    // Osetrenie prepinacov pred kopirovanim
+    //-------------------------------------------------------------------
+    
+    if (cpm_options.fast && cpm_options.slow) {
+        fprintf(stderr, "CHYBA PREPINACOV\n"); 
+        exit(EXIT_FAILURE);
+    }
+
+     if (cpm_options.create && cpm_options.overwrite) {
+        fprintf(stderr, "CHYBA PREPINACOV\n"); 
+        exit(EXIT_FAILURE);
+    }
+    // TODO Nezabudnut dalsie kontroly kombinacii prepinacov ...
+    
+    //-------------------------------------------------------------------
+    // Kopirovanie suborov
+    //-------------------------------------------------------------------
+       int infile, outfile;
         int c;
         int r = 5;
         char buff[10000];
@@ -45,26 +69,6 @@ int main(int argc, char* argv[])
                 }
             }
         }
-
-    // Vypis hodnot prepinacov odstrante z finalnej verzie
-    
-    PrintCopymasterOptions(&cpm_options);
-    
-    //-------------------------------------------------------------------
-    // Osetrenie prepinacov pred kopirovanim
-    //-------------------------------------------------------------------
-    
-    if (cpm_options.fast && cpm_options.slow) {
-        fprintf(stderr, "CHYBA PREPINACOV\n"); 
-        exit(EXIT_FAILURE);
-    }
-    
-    // TODO Nezabudnut dalsie kontroly kombinacii prepinacov ...
-    
-    //-------------------------------------------------------------------
-    // Kopirovanie suborov
-    //-------------------------------------------------------------------
-    
     // TODO Implementovat kopirovanie suborov
     
     // cpm_options.infile
