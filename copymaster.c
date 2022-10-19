@@ -55,8 +55,8 @@ int main(int argc, char* argv[])
         stat(cpm_options.infile,&s);
 
         int velkost_infile = s.st_size;
-       // printf("size inf %d\n",velkost_infile);
-       
+       printf("size inf %d\n",velkost_infile);
+
         if (access(cpm_options.infile, F_OK)==(-1)){
                 perror("SUBOR NEEXISTUJE\n");
                 return 21;
@@ -71,19 +71,10 @@ int main(int argc, char* argv[])
         if (infile=open(argv[1],O_RDONLY)){
             if(outfile=open(argv[2], O_WRONLY|O_CREAT|O_TRUNC,0644)){
                 perror("open outfile");
-                if(cpm_options.fast){
                     char* buffer = (char*)malloc(velkost_infile * sizeof(char));
                     read(infile, buffer, velkost_infile);
                     write(outfile, buffer, velkost_infile);
                     free(buffer);
-                }
-                if(!cpm_options.fast){
-                    for(int i = 0; i < velkost_infile; i++){
-                        if((c=read(infile,buff,1))!=0){
-                            write(outfile,buff,c);
-                        }
-                    }
-                }
             }
         }
     // TODO Implementovat kopirovanie suborov
