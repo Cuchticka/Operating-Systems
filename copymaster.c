@@ -89,7 +89,11 @@ int main(int argc, char* argv[])
             else
                 return 21;  
         }
-        
+        if ((access(cpm_options.outfile, F_OK) == 0)) {
+            perror("SUBOR EXISTUJE\n");
+            if(cpm_options.create){
+                    return 23;}
+        }
         struct stat s;
         stat(cpm_options.infile,&s);
         size_t velkost_infile = s.st_size;
