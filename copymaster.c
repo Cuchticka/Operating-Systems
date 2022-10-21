@@ -41,7 +41,11 @@ int main(int argc, char* argv[])
         exit(EXIT_FAILURE);
     }
     // TODO Nezabudnut dalsie kontroly kombinacii prepinacov ...
-    
+    if(cpm_options.create){
+        if(cpm_options.create_mode >= 1 && cpm_options.create_mode <= 777)
+        printf("ZLE PRAVA\n");
+		return 23;
+    }
     //-------------------------------------------------------------------
     // Kopirovanie suborov
     //-------------------------------------------------------------------
@@ -52,24 +56,39 @@ int main(int argc, char* argv[])
     
 
         if (access(cpm_options.infile, F_OK)==(-1)){
-                perror("SUBOR NEEXISTUJE\n");
-                if(cpm_options.create){
-                    return 23;
-                }
-                else{
-                  return 21;  
-                }
-                
+            perror("SUBOR NEEXISTUJE\n");
+            if(cpm_options.create)
+                return 23;
+            if(cpm_options.append)
+                return 22;
+            else
+                return 21;  
+        }
+
+        if (access(cpm_options.outfile, F_OK)==(-1)){
+            perror("SUBOR NEEXISTUJE\n");
+            if(cpm_options.overwrite)
+                return 24;
+            if(cpm_options.append)
+                return 22;
+        }
+
+        if (access(cpm_options.infile, F_OK)==(-1)){
+            perror("INA CHYBA\n");
+            if(cpm_options.overwrite)
+                    return 24;
         }
 
         if ((access(cpm_options.outfile, F_OK) == 0) && (access(cpm_options.outfile, W_OK) == (-1))){
             perror("INA CHYBA\n");
-            if(cpm_options.create){
+            if(cpm_options.create)
                     return 23;
-                }
-                else{
-                  return 21;  
-                }
+            if(cpm_options.overwrite)
+                    return 24;
+            if(cpm_options.append)
+                    return 22;
+            else
+                return 21;  
         }
         
         struct stat s;
@@ -80,8 +99,11 @@ int main(int argc, char* argv[])
         int flag = O_CREAT | O_TRUNC;
         if(cpm_options.create)
 		flag = O_CREAT | O_EXCL;
+        if(cpm_options.overwrite)
+        flag = | O_TRUNC;
+        if(cpm_options.append)
+        flag = | O_APPEND;
 
-        
         mode_t mode = s.st_mode;
         if(cpm_options.create)
         mode = cpm_options.create_mode;
@@ -107,11 +129,7 @@ int main(int argc, char* argv[])
         close(infile);
         close(outfile);
     // TODO Implementovat kopirovanie suborov
-    if(cpm_options.create){
-        chmod(cpm_options.outfile,cpm_options.create_mode);
-        perror("ZLE PRAVA\n");
-		return 23;
-    }
+    
     // cpm_options.infile
     // cpm_options.outfile
     
