@@ -15,7 +15,6 @@ void PrintCopymasterOptions(struct CopymasterOptions* cpm_options);
 
 int main(int argc, char* argv[])
 {
-    struct stat s;
     struct CopymasterOptions cpm_options = ParseCopymasterOptions(argc, argv);
     
     
@@ -48,14 +47,9 @@ int main(int argc, char* argv[])
     //-------------------------------------------------------------------
        int infile, outfile;
         int c;
+        
 
-        char buff[10000];
-
-
-        stat(cpm_options.infile,&s);
-
-        int velkost_infile = s.st_size;
-       printf("size inf %d\n",velkost_infile);
+    
 
         if (access(cpm_options.infile, F_OK)==(-1)){
                 perror("SUBOR NEEXISTUJE\n");
@@ -67,18 +61,33 @@ int main(int argc, char* argv[])
             return 21;
         }
         
-    
-        if (infile=open(argv[1],O_RDONLY)){
-            if(outfile=open(argv[2], O_WRONLY|O_CREAT|O_TRUNC,0644)){
-                perror("open outfile");
-                    char* buffer = (char*)malloc(velkost_infile * sizeof(char));
-                    read(infile, buffer, velkost_infile);
-                    write(outfile, buffer, velkost_infile);
-                    free(buffer);
+        struct stat s;
+        stat(cpm_options.infile,&s);
+        int velkost_infile = s.st_size;
+        printf("size inf %d\n",velkost_infile);
+
+        infile = open(cpm_options.infile, O_RDONLY);
+        outfile = open(cpm_options.outfile, O_WRONLY | O_CREAT | O_TRUNC,s.st_mode);
+
+        if(cpm_options.fast){
+            char* buffer = (char*)malloc(velkost_infile * sizeof(char)); 
+            read(infile,buffer,velkost_infile);
+            write(outfile,buffer,velkost_infile);
+            free(buffer); 
+        }
+        else{
+            char buff;
+            for(int i =0; i<velkost_infile;i++){
+                read(infile,&buff,1);
+                write(outfile,&buff,1);
             }
         }
+       
+
+        close(infile);
+        close(outfile);
     // TODO Implementovat kopirovanie suborov
-    
+        
     // cpm_options.infile
     // cpm_options.outfile
     
