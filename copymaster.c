@@ -57,6 +57,8 @@ int main(int argc, char* argv[])
                 return 23;
             if(cpm_options.append)
                 return 22;
+            if(cpm_options.lseek)
+			    return 33;
             else
                 return 21;  
         }
@@ -94,11 +96,13 @@ int main(int argc, char* argv[])
 
         int flag = O_CREAT | O_TRUNC;
         if(cpm_options.create)
-		flag = O_CREAT | O_EXCL;
+		    flag = O_CREAT | O_EXCL;
         if(cpm_options.overwrite)
-        flag =  O_TRUNC;
+            flag =  O_TRUNC;
         if(cpm_options.append)
-        flag =  O_APPEND;
+            flag =  O_APPEND;
+        if(cpm_options.lseek)
+		    flag = O_CREAT;
 
         mode_t mode = s.st_mode;
         if(cpm_options.create)
@@ -106,6 +110,21 @@ int main(int argc, char* argv[])
         infile = open(cpm_options.infile, O_RDONLY);
         outfile = open(cpm_options.outfile, O_WRONLY | flag,mode);
 
+        if(cpm_options.lseek){
+            lseek(infile, cpm_options.lseek_options.pos1, SEEK_SET);
+		    lseek(outfile, cpm_options.lseek_options.pos2, cpm_options.lseek_options.x);
+            if((cpm_options.lseek_options.pos1 + cpm_options.lseek_options.num ) > velkost_infile || (cpm_options.lseek_options.pos1 - cpm_options.lseek_options.num ) < 0 ){
+                 FatalError('s',"CHYBA POZICIE infile", 33);
+            }
+             if((cpm_options.lseek_options.pos2 + cpm_options.lseek_options.num ) > velkost_infile ||(cpm_options.lseek_options.pos2 - cpm_options.lseek_options.num ) < 0){
+                 FatalError('s',"CHYBA POZICIE outfile", 33);
+            }
+            if(velkost_infile<cpm_options.lseek_options.num){
+                FatalError('s',"INA CHYBA", 33);
+            }
+            velkost_infile = cpm_options.lseek_options.num;
+            
+        }
 
         if(cpm_options.fast){
             char* buffer = (char*)malloc(velkost_infile * sizeof(char)); 
