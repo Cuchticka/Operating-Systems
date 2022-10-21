@@ -42,19 +42,20 @@ int main(int argc, char* argv[])
     }
     // TODO Nezabudnut dalsie kontroly kombinacii prepinacov ...
     if(cpm_options.create){
-        if(cpm_options.create_mode >= 1 && cpm_options.create_mode <= 777)
+        if(cpm_options.create_mode < 1 || cpm_options.create_mode > 777){
         printf("ZLE PRAVA\n");
-		return 23;
+		return 23;}
     }
     //-------------------------------------------------------------------
     // Kopirovanie suborov
     //-------------------------------------------------------------------
        int infile, outfile;
-    
+
+
         if (access(cpm_options.infile, F_OK)==(-1)){
             perror("SUBOR NEEXISTUJE\n");
-            if(cpm_options.create)
-                return 23;
+            if(cpm_options.create){
+                return 23;}
             if(cpm_options.append)
                 return 22;
             if(cpm_options.lseek)
@@ -63,7 +64,7 @@ int main(int argc, char* argv[])
                 return 21;  
         }
 
-        if (access(cpm_options.outfile, F_OK)==(-1)){
+        if (access(cpm_options.outfile, F_OK)==(-1) && !cpm_options.create){
             perror("SUBOR NEEXISTUJE\n");
             if(cpm_options.overwrite)
                 return 24;
@@ -74,13 +75,13 @@ int main(int argc, char* argv[])
         if (access(cpm_options.infile, F_OK)==(-1)){
             perror("INA CHYBA\n");
             if(cpm_options.overwrite)
-                    return 24;
+                    return 24; 
         }
 
         if ((access(cpm_options.outfile, F_OK) == 0) && (access(cpm_options.outfile, W_OK) == (-1))){
             perror("INA CHYBA\n");
-            if(cpm_options.create)
-                    return 23;
+            if(cpm_options.create){
+                    return 23;}
             if(cpm_options.overwrite)
                     return 24;
             if(cpm_options.append)
@@ -91,12 +92,12 @@ int main(int argc, char* argv[])
         
         struct stat s;
         stat(cpm_options.infile,&s);
-        int velkost_infile = s.st_size;
-        printf("size inf %d\n",velkost_infile);
+        size_t velkost_infile = s.st_size;
+        printf("size inf = %ld\n",velkost_infile);
 
         int flag = O_CREAT | O_TRUNC;
-        if(cpm_options.create)
-		    flag = O_CREAT | O_EXCL;
+        if(cpm_options.create){
+		    flag = O_CREAT | O_EXCL;}
         if(cpm_options.overwrite)
             flag =  O_TRUNC;
         if(cpm_options.append)
@@ -105,18 +106,20 @@ int main(int argc, char* argv[])
 		    flag = O_CREAT;
 
         mode_t mode = s.st_mode;
-        if(cpm_options.create)
-        mode = cpm_options.create_mode;
+        if(cpm_options.create){
+        mode = cpm_options.create_mode;   
+        }
+       
         infile = open(cpm_options.infile, O_RDONLY);
-        outfile = open(cpm_options.outfile, O_WRONLY | flag,mode);
+        outfile = open(cpm_options.outfile, O_WRONLY | flag , mode);
 
         if(cpm_options.lseek){
             lseek(infile, cpm_options.lseek_options.pos1, SEEK_SET);
 		    lseek(outfile, cpm_options.lseek_options.pos2, cpm_options.lseek_options.x);
-            if((cpm_options.lseek_options.pos1 + cpm_options.lseek_options.num ) > velkost_infile || (cpm_options.lseek_options.pos1 - cpm_options.lseek_options.num ) < 0 ){
+            if((cpm_options.lseek_options.pos1 + cpm_options.lseek_options.num ) > velkost_infile ){
                  FatalError('s',"CHYBA POZICIE infile", 33);
             }
-             if((cpm_options.lseek_options.pos2 + cpm_options.lseek_options.num ) > velkost_infile ||(cpm_options.lseek_options.pos2 - cpm_options.lseek_options.num ) < 0){
+             if((cpm_options.lseek_options.pos2 + cpm_options.lseek_options.num ) > velkost_infile){
                  FatalError('s',"CHYBA POZICIE outfile", 33);
             }
             if(velkost_infile<cpm_options.lseek_options.num){
@@ -134,7 +137,7 @@ int main(int argc, char* argv[])
         }
         else{
             char buff;
-            for(int i =0; i<velkost_infile;i++){
+            for(size_t i =0; i<velkost_infile;i++){
                 read(infile,&buff,1);
                 write(outfile,&buff,1);
             }
