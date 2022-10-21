@@ -53,12 +53,23 @@ int main(int argc, char* argv[])
 
         if (access(cpm_options.infile, F_OK)==(-1)){
                 perror("SUBOR NEEXISTUJE\n");
-                return 21;
+                if(cpm_options.create){
+                    return 23;
+                }
+                else{
+                  return 21;  
+                }
+                
         }
 
         if ((access(cpm_options.outfile, F_OK) == 0) && (access(cpm_options.outfile, W_OK) == (-1))){
             perror("INA CHYBA\n");
-            return 21;
+            if(cpm_options.create){
+                    return 23;
+                }
+                else{
+                  return 21;  
+                }
         }
         
         struct stat s;
@@ -66,8 +77,17 @@ int main(int argc, char* argv[])
         int velkost_infile = s.st_size;
         printf("size inf %d\n",velkost_infile);
 
+        int flag = O_CREAT | O_TRUNC;
+        if(cpm_options.create)
+		flag = O_CREAT | O_EXCL;
+
+        
+        mode_t mode = s.st_mode;
+        if(cpm_options.create)
+        mode = cpm_options.create_mode;
         infile = open(cpm_options.infile, O_RDONLY);
-        outfile = open(cpm_options.outfile, O_WRONLY | O_CREAT | O_TRUNC,s.st_mode);
+        outfile = open(cpm_options.outfile, O_WRONLY | flag,mode);
+
 
         if(cpm_options.fast){
             char* buffer = (char*)malloc(velkost_infile * sizeof(char)); 
@@ -87,7 +107,11 @@ int main(int argc, char* argv[])
         close(infile);
         close(outfile);
     // TODO Implementovat kopirovanie suborov
-        
+    if(cpm_options.create){
+        chmod(cpm_options.outfile,cpm_options.create_mode);
+        perror("ZLE PRAVA\n");
+		return 23;
+    }
     // cpm_options.infile
     // cpm_options.outfile
     
