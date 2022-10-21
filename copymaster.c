@@ -50,11 +50,7 @@ int main(int argc, char* argv[])
     // Kopirovanie suborov
     //-------------------------------------------------------------------
        int infile, outfile;
-        int c;
-        
-
     
-
         if (access(cpm_options.infile, F_OK)==(-1)){
             perror("SUBOR NEEXISTUJE\n");
             if(cpm_options.create)
@@ -100,9 +96,9 @@ int main(int argc, char* argv[])
         if(cpm_options.create)
 		flag = O_CREAT | O_EXCL;
         if(cpm_options.overwrite)
-        flag = | O_TRUNC;
+        flag =  O_TRUNC;
         if(cpm_options.append)
-        flag = | O_APPEND;
+        flag =  O_APPEND;
 
         mode_t mode = s.st_mode;
         if(cpm_options.create)
