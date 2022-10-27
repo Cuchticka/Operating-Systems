@@ -71,18 +71,7 @@ int main(int argc, char* argv[])
                     return 21;  
         }
 
-        if (access(cpm_options.outfile, F_OK)==(-1) && !cpm_options.create){
-            perror("SUBOR NEEXISTUJE\n");
-            if(cpm_options.overwrite)
-                return 24;
-            if(cpm_options.append)
-                return 22;
-            if(cpm_options.delete_opt)
-                    return 26;
-            else{
-                return 21;
-            }
-        }
+        
 
         if (access(cpm_options.infile, F_OK)==(-1)){
             perror("INA CHYBA\n");
