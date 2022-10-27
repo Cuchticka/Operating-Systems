@@ -83,6 +83,8 @@ int main(int argc, char* argv[])
             perror("INA CHYBA\n");
             if(cpm_options.overwrite)
                     return 24; 
+            if(cpm_options.inode)
+                    return 27;
         }
 
         if ((access(cpm_options.outfile, F_OK) == 0) && (access(cpm_options.outfile, W_OK) == (-1))){
@@ -109,6 +111,13 @@ int main(int argc, char* argv[])
         stat(cpm_options.infile,&s);
         size_t velkost_infile = s.st_size;
         //printf("size inf = %ld\n",velkost_infile);
+
+        if(cpm_options.inode){
+            if(cpm_options.inode_number !=s.st_ino){
+                perror("ZLY INODE\n");
+                return 27;
+            }
+        }
 
         int flag = O_CREAT | O_TRUNC;
         if(cpm_options.create){
