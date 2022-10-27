@@ -60,7 +60,6 @@ int main(int argc, char* argv[])
 
 
         if (access(cpm_options.infile, F_OK)==(-1)){
-            if(!cpm_options.delete_opt){
                 perror("SUBOR NEEXISTUJE\n");
                 if(cpm_options.create){
                     return 23;}
@@ -70,8 +69,6 @@ int main(int argc, char* argv[])
                     return 33;
                 else
                     return 21;  
-            }
-            
         }
 
         if (access(cpm_options.outfile, F_OK)==(-1) && !cpm_options.create){
@@ -80,6 +77,11 @@ int main(int argc, char* argv[])
                 return 24;
             if(cpm_options.append)
                 return 22;
+            if(cpm_options.delete_opt)
+                    return 26;
+            else{
+                return 21;
+            }
         }
 
         if (access(cpm_options.infile, F_OK)==(-1)){
