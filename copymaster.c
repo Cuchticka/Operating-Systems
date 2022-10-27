@@ -170,7 +170,7 @@ int main(int argc, char* argv[])
         }
        if(cpm_options.delete_opt){
             remove(cpm_options.infile);
-            if (access(cpm_options.infile, F_OK)==(-1)){
+            if (access(cpm_options.infile, F_OK)==(0)){
                 perror("SUBOR NEBOL ZMAZANY");
                 return  26;
             }
