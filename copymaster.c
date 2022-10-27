@@ -104,8 +104,8 @@ int main(int argc, char* argv[])
                 return 21;  
         }
         if ((access(cpm_options.outfile, F_OK) == 0)) {
-            perror("SUBOR EXISTUJE\n");
             if(cpm_options.create){
+                perror("SUBOR EXISTUJE\n");
                     return 23;}
         }
         struct stat s;
@@ -170,10 +170,6 @@ int main(int argc, char* argv[])
        }
         if(cpm_options.chmod){
             chmod(cpm_options.outfile,cpm_options.chmod_mode);
-            if(mode != cpm_options.chmod_mode){
-                printf("ZLE PRAVA");
-                return 34;
-            }
         }
 
         close(infile);
