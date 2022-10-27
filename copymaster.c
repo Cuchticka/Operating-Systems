@@ -31,6 +31,8 @@ int main(int argc, char* argv[])
     // Osetrenie prepinacov pred kopirovanim
     //-------------------------------------------------------------------
     
+    //STRTIME FORMAT DIRECTORY NA DATUM A CAS
+
     if (cpm_options.fast && cpm_options.slow) {
         fprintf(stderr, "CHYBA PREPINACOV\n"); 
         exit(EXIT_FAILURE);
@@ -46,6 +48,11 @@ int main(int argc, char* argv[])
         printf("ZLE PRAVA\n");
 		return 23;}
     }
+    if(cpm_options.chmod){
+        if(cpm_options.chmod_mode < 1 || cpm_options.chmod_mode > 777){
+        printf("ZLE PRAVA\n");
+		return 34;}
+    }
     //-------------------------------------------------------------------
     // Kopirovanie suborov
     //-------------------------------------------------------------------
@@ -53,15 +60,18 @@ int main(int argc, char* argv[])
 
 
         if (access(cpm_options.infile, F_OK)==(-1)){
-            perror("SUBOR NEEXISTUJE\n");
-            if(cpm_options.create){
-                return 23;}
-            if(cpm_options.append)
-                return 22;
-            if(cpm_options.lseek)
-			    return 33;
-            else
-                return 21;  
+            if(!cpm_options.delete_opt){
+                perror("SUBOR NEEXISTUJE\n");
+                if(cpm_options.create){
+                    return 23;}
+                if(cpm_options.append)
+                    return 22;
+                if(cpm_options.lseek)
+                    return 33;
+                else
+                    return 21;  
+            }
+            
         }
 
         if (access(cpm_options.outfile, F_OK)==(-1) && !cpm_options.create){
@@ -86,6 +96,10 @@ int main(int argc, char* argv[])
                     return 24;
             if(cpm_options.append)
                     return 22;
+            if(cpm_options.delete_opt)
+                    return 26;
+            if(cpm_options.chmod)
+                    return 34;       
             else
                 return 21;  
         }
@@ -121,16 +135,18 @@ int main(int argc, char* argv[])
             lseek(infile, cpm_options.lseek_options.pos1, SEEK_SET);
 		    lseek(outfile, cpm_options.lseek_options.pos2, cpm_options.lseek_options.x);
             if((cpm_options.lseek_options.pos1 + cpm_options.lseek_options.num ) > velkost_infile ){
-                 FatalError('s',"CHYBA POZICIE infile", 33);
+                 printf("CHYBA POZICIE infile");
             }
              if((cpm_options.lseek_options.pos2 + cpm_options.lseek_options.num ) > velkost_infile){
-                 FatalError('s',"CHYBA POZICIE outfile", 33);
+                 printf("CHYBA POZICIE outfile");
             }
             if(velkost_infile<cpm_options.lseek_options.num){
-                FatalError('s',"INA CHYBA", 33);
+                printf("INA CHYBA");
             }
-            velkost_infile = cpm_options.lseek_options.num;
-            
+            else{
+               velkost_infile = cpm_options.lseek_options.num; 
+            }
+            return 33;
         }
 
         if(cpm_options.fast){
@@ -146,7 +162,19 @@ int main(int argc, char* argv[])
                 write(outfile,&buff,1);
             }
         }
-       
+       if(cpm_options.delete_opt){
+            remove(cpm_options.infile);
+            if (access(cpm_options.infile, F_OK)==(0)){
+                
+            }
+       }
+        if(cpm_options.chmod){
+            chmod(cpm_options.outfile,cpm_options.chmod_mode);
+            if(mode != cpm_options.chmod_mode){
+                printf("ZLE PRAVA");
+                return 34;
+            }
+        }
 
         close(infile);
         close(outfile);
@@ -154,7 +182,7 @@ int main(int argc, char* argv[])
     
     // cpm_options.infile
     // cpm_options.outfile
-    
+    //cigani pomhali
     //-------------------------------------------------------------------
     // Vypis adresara
     //-------------------------------------------------------------------
