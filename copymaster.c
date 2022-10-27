@@ -77,7 +77,6 @@ int main(int argc, char* argv[])
                 return 24;
             if(cpm_options.append)
                 return 22;
-          
         }
 
         if (access(cpm_options.infile, F_OK)==(-1)){
@@ -109,7 +108,7 @@ int main(int argc, char* argv[])
         struct stat s;
         stat(cpm_options.infile,&s);
         size_t velkost_infile = s.st_size;
-        printf("size inf = %ld\n",velkost_infile);
+        //printf("size inf = %ld\n",velkost_infile);
 
         int flag = O_CREAT | O_TRUNC;
         if(cpm_options.create){
@@ -134,17 +133,17 @@ int main(int argc, char* argv[])
 		    lseek(outfile, cpm_options.lseek_options.pos2, cpm_options.lseek_options.x);
             if((cpm_options.lseek_options.pos1 + cpm_options.lseek_options.num ) > velkost_infile ){
                  printf("CHYBA POZICIE infile");
+                 return 33;
             }
              if((cpm_options.lseek_options.pos2 + cpm_options.lseek_options.num ) > velkost_infile){
                  printf("CHYBA POZICIE outfile");
+                 return 33;
             }
             if(velkost_infile<cpm_options.lseek_options.num){
                 printf("INA CHYBA");
+                return 33;
             }
-            else{
-               velkost_infile = cpm_options.lseek_options.num; 
-            }
-            return 33;
+            velkost_infile = cpm_options.lseek_options.num; 
         }
 
         if(cpm_options.fast){
@@ -162,8 +161,9 @@ int main(int argc, char* argv[])
         }
        if(cpm_options.delete_opt){
             remove(cpm_options.infile);
-            if (access(cpm_options.infile, F_OK)==(0)){
-                
+            if (access(cpm_options.infile, F_OK)==(-1)){
+                perror("SUBOR NEBOL ZMAZANY");
+                return  26;
             }
        }
         if(cpm_options.chmod){
