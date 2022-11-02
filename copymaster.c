@@ -67,16 +67,23 @@ int main(int argc, char* argv[])
                     return 22;
                 if(cpm_options.lseek)
                     return 33;
+                if(cpm_options.link)
+                    return 30;
                 else
                     return 21;  
         }
 
         if (access(cpm_options.outfile, F_OK)==(-1) && !cpm_options.create){
-            perror("SUBOR NEEXISTUJE\n");
-            if(cpm_options.overwrite)
+            if(cpm_options.overwrite){
+                perror("SUBOR NEEXISTUJE\n");
                 return 24;
-            if(cpm_options.append)
+            }
+                
+            if(cpm_options.append){
+                perror("SUBOR NEEXISTUJE\n");
                 return 22;
+            }
+                
         }
 
         if (access(cpm_options.infile, F_OK)==(-1)){
@@ -98,7 +105,9 @@ int main(int argc, char* argv[])
             if(cpm_options.delete_opt)
                     return 26;
             if(cpm_options.chmod)
-                    return 34;       
+                    return 34;  
+            if(cpm_options.truncate)
+                    return 31;     
             else
                 return 21;  
         }
@@ -106,6 +115,17 @@ int main(int argc, char* argv[])
             if(cpm_options.create){
                 perror("SUBOR EXISTUJE\n");
                     return 23;}
+        }
+
+        if(cpm_options.link){
+            if((access(cpm_options.outfile, F_OK) == 0)){
+                perror("VYSTUPNY SUBOR UZ EXISTUJE");
+                return 30;
+            }
+            else{
+                link(cpm_options.infile, cpm_options.outfile);
+                return 0;
+            }
         }
         struct stat s;
         stat(cpm_options.infile,&s);
@@ -177,6 +197,15 @@ int main(int argc, char* argv[])
        }
         if(cpm_options.chmod){
             chmod(cpm_options.outfile,cpm_options.chmod_mode);
+        }
+        if(cpm_options.truncate){
+            if(cpm_options.truncate_size < 0){
+                perror("ZAPORNA VELKOST");
+                return 31;
+            }
+            else{
+                truncate(cpm_options.infile,cpm_options.truncate_size);
+            }
         }
 
         close(infile);
